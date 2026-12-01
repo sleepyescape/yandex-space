@@ -506,34 +506,62 @@ body.lite .rwl,body.lite .on .map,body.lite .grain,body.lite .notes span,body.li
 #vidWarn b{display:block;font-size:15px;margin-bottom:4px}
 #vidWarn button{margin-top:8px;border:0;background:#FC3F1D;color:#fff;font:600 13px var(--font);border-radius:10px;padding:7px 12px;cursor:pointer}
 /* EST-модель */
-.est-chart{position:absolute;left:64px;top:206px;width:640px;height:480px;box-sizing:border-box;padding:6px 40px}
-.est-chart svg{width:100%;height:100%;overflow:visible}
-.est-grid{fill:none;stroke:#E6E3DE;stroke-width:1}
-.est-axis{stroke:#E6E3DE;stroke-width:1}
-.est-lbl{font:600 12.5px var(--font);fill:var(--text)}
+.est-chart{position:absolute;left:64px;top:206px;width:640px;height:480px;box-sizing:border-box;padding:6px 40px;overflow:hidden}
+.est-chart svg{position:relative;width:100%;height:100%;overflow:visible}
+.est-orb{position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-200px 0 0 -210px;border-radius:50%;background:radial-gradient(closest-side,rgba(253,191,31,.28),rgba(253,191,31,0));opacity:0}
+.on .est-orb{animation:orbIn 1.6s ease both .9s,orbPulse 4s ease-in-out infinite 2.5s}
+@keyframes orbIn{from{opacity:0;transform:scale(.4)}to{opacity:1}}
+@keyframes orbPulse{50%{transform:scale(1.08);opacity:.7}}
+.est-grid{fill:none;stroke:#E6E3DE;stroke-width:1;transform-origin:280px 240px;transform-box:view-box}
+.on .est-grid{animation:gridIn .7s var(--spring) both;animation-delay:calc(var(--l)*90ms + .7s)}
+@keyframes gridIn{from{transform:scale(0);opacity:0}}
+.est-axis{stroke:#E6E3DE;stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1}
+.on .est-axis{animation:draw .6s var(--ease) forwards;animation-delay:calc(var(--a)*70ms + 1.1s)}
+.est-lbl{font:600 12.5px var(--font);fill:var(--text);opacity:0}
+.on .est-lbl{animation:toOne .5s ease forwards;animation-delay:calc(var(--a)*70ms + 1.3s)}
 .est-lbl tspan.s{font-weight:500;fill:var(--text-3);font-size:11px}
+.est-lbl.hot{fill:#B88600}
 .est-tick{font:500 10px var(--font);fill:var(--text-3)}
-.est-ser path{stroke-width:2.6;stroke-linejoin:round;fill-opacity:.1;transition:opacity .25s,stroke-width .25s}
-.est-ser circle{stroke:#fff;stroke-width:2}
-.est-ser{transform-origin:280px 240px;transform-box:view-box}
-.on .est-ser{animation:estGrow 1s cubic-bezier(.2,.9,.3,1.15) both;animation-delay:calc(var(--i)*300ms + 1.1s)}
-@keyframes estGrow{from{transform:scale(0);opacity:0}}
-.on .est-grid,.on .est-axis{animation:fadein .8s ease both .8s}
-.est-chart.focus .est-ser{opacity:.15}
+.est-sweep{transform-origin:280px 240px;transform-box:view-box;opacity:0}
+.on .est-sweep{animation:sweep 3.2s linear 2 .9s both,sweepFade 6.4s ease .9s both}
+@keyframes toOne{to{opacity:1}}
+@keyframes sweepFade{0%{opacity:0}5%,85%{opacity:1}100%{opacity:0}}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.est-ser path{stroke-width:2.6;stroke-linejoin:round;fill-opacity:0;stroke-dasharray:1;stroke-dashoffset:1;transition:opacity .3s,stroke-width .3s,fill-opacity .3s}
+.on .est-ser path{animation:draw .9s var(--ease) forwards,fillIn .6s ease forwards;animation-delay:calc(var(--i)*450ms + 2.1s),calc(var(--i)*450ms + 2.8s)}
+@keyframes fillIn{to{fill-opacity:.1}}
+.est-ser circle{stroke:#fff;stroke-width:2;transform-box:fill-box;transform-origin:center}
+.on .est-ser circle{animation:collect .9s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*450ms + var(--j)*60ms + 1.6s)}
+@keyframes collect{from{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.est-ser{transition:opacity .3s}
+.est-chart.focus .est-ser{opacity:.12}
 .est-chart.focus .est-ser.hl{opacity:1}
-.est-chart.focus .est-ser.hl path{stroke-width:3.4;fill-opacity:.18}
+.est-chart.focus .est-ser.hl path{stroke-width:3.6;fill-opacity:.2}
+.est-hot{opacity:0}
+.est-hot line{stroke:var(--yellow-2);stroke-width:7;stroke-linecap:round;opacity:.45}
+.est-hot circle{fill:none;stroke:var(--yellow-2);stroke-width:2}
+.est-chart.hot .est-hot{opacity:1;transition:opacity .5s}
+.est-chart.hot .est-hot circle{animation:hotRing 1.6s ease-out infinite}
+@keyframes hotRing{from{r:8;opacity:1}to{r:34;opacity:0}}
 .est-side{position:absolute;right:56px;top:206px;width:470px;display:grid;gap:14px}
 .est-legend{padding:18px 22px 10px}
-.el{display:grid;grid-template-columns:16px 1fr 150px 34px;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
-.el:first-of-type{border-top:0}
+.el{display:grid;grid-template-columns:16px 1fr 150px 44px;align-items:center;gap:10px;padding:8px 6px;margin:0 -6px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px;transition:background .3s}
+.el:first-of-type{border-top-color:transparent}
+.el.hl{background:var(--bg-2)}
 .el i{width:14px;height:14px;border-radius:50%}
 .el span{font-size:15px;font-weight:500}
-.el .tr{height:8px;border-radius:4px;background:var(--bg-2);overflow:hidden}
-.el .fl{height:100%;border-radius:4px;transform-origin:left}
-.on .el .fl{animation:growX 1s var(--spring) both;animation-delay:calc(var(--i)*150ms + 1.4s)}
-.el b{font-size:16px;text-align:right;font-variant-numeric:tabular-nums}
-.el:hover span{text-decoration:underline}
-.est-insight{padding:18px 22px;background:var(--yellow-soft)}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.segs u{height:9px;border-radius:3px;background:var(--bg-2);text-decoration:none}
+.segs u.f{background:var(--c)}
+.on .segs u.f{animation:segIn .35s var(--spring) both;animation-delay:calc(var(--i)*160ms + var(--s)*45ms + 2.2s)}
+@keyframes segIn{from{transform:scaleY(.1);background:var(--bg-2)}}
+.el b{font-size:17px;text-align:right}
+.odo{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;line-height:1;height:1em;overflow:hidden;vertical-align:-.1em}
+.odo>span{display:inline-block;vertical-align:top;height:1em}
+.odo .col{display:inline-block;vertical-align:top;transition:transform 1.4s cubic-bezier(.2,.9,.2,1)}
+.odo .col span{display:block;height:1em;line-height:1}
+.est-insight{padding:18px 22px;background:var(--yellow-soft);opacity:0;transform:translateY(24px);transition:opacity .6s ease,transform .8s var(--spring),box-shadow .6s}
+.est-insight.show{opacity:1;transform:none;box-shadow:0 0 0 3px rgba(253,191,31,.55),0 18px 40px -12px rgba(253,191,31,.6)}
 .ei-big{font-size:46px;font-weight:700;letter-spacing:-1.5px;margin-top:4px}
 .ei-t{font-size:15px;line-height:1.5;color:#4d3f00;margin-top:2px}
 /* управление */
@@ -634,16 +662,17 @@ body:hover #ui,#ui:focus-within{opacity:1}
   <div class="live"><span class="dot"></span>EST-модель</div>
   <div class="title" style="right:auto"><h2 data-words>Сравнили конкурентов по <b>6 критериям</b></h2></div>
   <div class="card est-chart a" style="--d:1">
-    <svg id="estSvg" viewBox="0 0 560 470" aria-label="EST-модель: лепестковая диаграмма"></svg>
+    <div class="est-orb"></div>
+    <svg id="estSvg" viewBox="-50 -5 660 480" aria-label="EST-модель: лепестковая диаграмма"></svg>
   </div>
   <div class="est-side">
     <div class="card est-legend a" style="--d:2">
       <div class="dl">Средний балл из 5</div>
       <div id="estLeg"></div>
     </div>
-    <div class="card est-insight a" style="--d:3">
+    <div class="card est-insight" id="estIns">
       <div class="dl">Вывод</div>
-      <div class="ei-big"><span data-count="3">0</span> из 5</div>
+      <div class="ei-big"><span class="odo" data-odo="3"></span> из 5</div>
       <div class="ei-t">лучший результат конкурентов по <b>экономии времени</b>. Это слабое место рынка, и на нём делает упор Яндекс Спейс.</div>
     </div>
   </div>
@@ -975,23 +1004,36 @@ const QRS=(()=>{const M=["111111100110111010111011001111111", "10000010111101011
   return{start(){cancelAnimationFrame(raf);sl.classList.remove('qr-ready');t0=performance.now();raf=requestAnimationFrame(draw);},stop(){cancelAnimationFrame(raf);}};})();
 
 
-// ── EST-модель: лепестковая диаграмма (данные из таблицы сравнения команды)
-(function(){const svg=document.getElementById('estSvg'),leg=document.getElementById('estLeg'),box=svg.parentElement;
+// ── EST-модель: точки слетаются, контуры прорисовываются, сканер, счётчики, авто-подсветка
+const EST=(()=>{const svg=document.getElementById('estSvg'),leg=document.getElementById('estLeg'),box=svg.parentElement,ins=document.getElementById('estIns');
   const AX=[['Обновление онлайн','самый актуальный'],['Удобство поиска','самый простой'],['Экономия времени','самый дешёвый'],['Поиск по цели','самый необычный опыт'],['Широта выбора','самый большой выбор'],['Скорость информации','самый быстрый']];
   const SER=[['Яндекс Карты','#3F68F9',[5,5,3,4,5,4]],['2ГИС','#2DB84D',[2,3,2,3,5,4]],['Google Maps','#8341EF',[3,3,2,2,5,4]],['Звонок в заведение','#FC3F1D',[5,2,1,0,1,3]]];
-  const cx=280,cy=240,R=170,ang=i=>-Math.PI/2+i*Math.PI/3,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v/5,cy+Math.sin(ang(i))*R*v/5];
-  let h='';
-  for(let l=1;l<=5;l++)h+=`<polygon class="est-grid" points="${AX.map((_,i)=>pt(i,l).join(',')).join(' ')}"/>`;
-  AX.forEach((a,i)=>{const [x,y]=pt(i,5);h+=`<line class="est-axis" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
+  const HOT=2,cx=280,cy=240,R=170,ang=i=>-Math.PI/2+i*Math.PI/3,pt=(i,v)=>[cx+Math.cos(ang(i))*R*v/5,cy+Math.sin(ang(i))*R*v/5];
+  let h=`<defs><radialGradient id="swg" cx="0" cy="0" r="1"><stop offset="0" stop-color="#FDBF1F" stop-opacity=".35"/><stop offset="1" stop-color="#FDBF1F" stop-opacity="0"/></radialGradient></defs>`;
+  for(let l=5;l>=1;l--)h+=`<polygon class="est-grid" style="--l:${5-l}" points="${AX.map((_,i)=>pt(i,l).join(',')).join(' ')}"/>`;
+  const a0=-Math.PI/2,a1=a0+Math.PI/4;
+  h+=`<path class="est-sweep" d="M${cx},${cy} L${cx+Math.cos(a0)*R},${cy+Math.sin(a0)*R} A${R},${R} 0 0,1 ${cx+Math.cos(a1)*R},${cy+Math.sin(a1)*R}Z" fill="url(#swg)"/>`;
+  const [hx,hy]=pt(HOT,5);h+=`<g class="est-hot"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}"/><circle cx="${pt(HOT,3)[0]}" cy="${pt(HOT,3)[1]}" r="8"/></g>`;
+  AX.forEach((a,i)=>{const [x,y]=pt(i,5);h+=`<line class="est-axis" pathLength="1" style="--a:${i}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
     const [lx,ly]=pt(i,6.15),anc=Math.abs(lx-cx)<5?'middle':(lx>cx?'start':'end');
-    h+=`<text class="est-lbl" x="${lx}" y="${ly-(i===0?8:0)+(i===3?6:0)}" text-anchor="${anc}">${a[0]}<tspan class="s" x="${lx}" dy="15">${a[1]}</tspan></text>`;});
+    h+=`<text class="est-lbl${i===HOT?' hot':''}" id="estL${i}" style="--a:${i}" x="${lx}" y="${ly-(i===0?8:0)+(i===3?6:0)}" text-anchor="${anc}">${a[0]}<tspan class="s" x="${lx}" dy="15">${a[1]}</tspan></text>`;});
   for(let l=1;l<=5;l++){const [x,y]=pt(0,l);h+=`<text class="est-tick" x="${x+6}" y="${y+4}">${l}</text>`;}
-  SER.forEach(([n,c,v],k)=>{h+=`<g class="est-ser" data-k="${k}" style="--i:${k}"><path d="M${v.map((x,i)=>pt(i,x).join(',')).join('L')}Z" stroke="${c}" fill="${c}"/>${v.map((x,i)=>{const [px,py]=pt(i,x);return `<circle cx="${px}" cy="${py}" r="4.5" fill="${c}"/>`;}).join('')}</g>`;});
+  SER.forEach(([n,c,v],k)=>{h+=`<g class="est-ser" data-k="${k}" style="--i:${k}"><path pathLength="1" d="M${v.map((x,i)=>pt(i,x).join(',')).join('L')}Z" stroke="${c}" fill="${c}"/>`+
+    v.map((x,i)=>{const [px,py]=pt(i,x),a=Math.random()*6.28;return `<circle style="--j:${i};--dx:${(Math.cos(a)*260).toFixed(0)}px;--dy:${(Math.sin(a)*260).toFixed(0)}px" cx="${px}" cy="${py}" r="4.5" fill="${c}"/>`;}).join('')+`</g>`;});
   svg.innerHTML=h;
-  leg.innerHTML=SER.map(([n,c,v],k)=>{const a=v.reduce((s,x)=>s+x,0)/v.length;return `<div class="el" data-k="${k}" style="--i:${k}"><i style="background:${c}"></i><span>${n}</span><div class="tr"><div class="fl" style="width:${a/5*100}%;background:${c}"></div></div><b>${a.toFixed(1).replace('.',',')}</b></div>`;}).join('');
-  const focus=k=>{box.classList.toggle('focus',k!=null);svg.querySelectorAll('.est-ser').forEach(g=>g.classList.toggle('hl',g.dataset.k==k));};
-  leg.querySelectorAll('.el').forEach(e=>{e.addEventListener('mouseenter',()=>focus(e.dataset.k));e.addEventListener('mouseleave',()=>focus(null));e.addEventListener('click',ev=>ev.stopPropagation());});
-})();
+  const odo=(el,val)=>{el.innerHTML=String(val).split('').map(ch=>/\d/.test(ch)?`<span class="col" data-d="${ch}">${'0123456789'.split('').map(d=>`<span>${d}</span>`).join('')}</span>`:`<span>${ch}</span>`).join('');};
+  leg.innerHTML=SER.map(([n,c,v],k)=>{const a=v.reduce((s,x)=>s+x,0)/v.length,f=Math.round(a*2);return `<div class="el" data-k="${k}" style="--i:${k};--c:${c}"><i style="background:${c}"></i><span>${n}</span><div class="segs">${Array.from({length:10},(_,s)=>`<u class="${s<f?'f':''}" style="--s:${s}"></u>`).join('')}</div><b class="odo" data-odo="${a.toFixed(1).replace('.',',')}"></b></div>`;}).join('');
+  document.querySelectorAll('#est [data-odo]').forEach(e=>odo(e,e.dataset.odo));
+  const rows=[...leg.querySelectorAll('.el')];
+  let user=false;
+  const focus=k=>{box.classList.toggle('focus',k!=null);svg.querySelectorAll('.est-ser').forEach(g=>g.classList.toggle('hl',g.dataset.k==k));rows.forEach(r=>r.classList.toggle('hl',r.dataset.k==k));};
+  rows.forEach(e=>{e.addEventListener('mouseenter',()=>{user=true;focus(e.dataset.k);});e.addEventListener('mouseleave',()=>focus(null));e.addEventListener('click',ev=>ev.stopPropagation());});
+  const roll=(on,delay,sel='#estLeg .odo .col')=>document.querySelectorAll(sel).forEach((c,i)=>{c.style.transitionDelay=on?(delay+i*90)+'ms':'0ms';c.style.transform=on?`translateY(-${c.dataset.d}em)`:'none';});
+  return{start(){user=false;focus(null);box.classList.remove('hot');ins.classList.remove('show');roll(false,0);roll(false,0,'#estIns .odo .col');
+      requestAnimationFrame(()=>requestAnimationFrame(()=>roll(true,2300)));
+      later(()=>{box.classList.add('hot');ins.classList.add('show');roll(true,350,'#estIns .odo .col');},4300);
+      SER.forEach((_,k)=>later(()=>{if(!user)focus(k);},5600+k*1300));
+      later(()=>{if(!user)focus(null);},5600+SER.length*1300);}};})();
 
 // Прототип: собираем из встроенной копии, при каждом входе запускается заново с заставкой
 const protoHTML=new TextDecoder().decode(Uint8Array.from(atob(PROTO_B64),c=>c.charCodeAt(0)));
@@ -1023,6 +1065,7 @@ function enter(s){
     hangers.forEach((h,i)=>later(()=>{h.cw.classList.add('shine');later(()=>h.cw.classList.remove('shine'),1100);},2600+i*250));}
   if(s.id==='chars')runChars();
   if(s.id==='qr')QRS.start();
+  if(s.id==='est')EST.start();
   if(s.id==='porter'){runForces(false);requestAnimationFrame(()=>requestAnimationFrame(()=>runForces(true)));}
   if(s.id==='price'){s.classList.remove('plusOn');later(()=>s.classList.add('plusOn'),2300);}
   if(s.id==='proto')playIntro();
