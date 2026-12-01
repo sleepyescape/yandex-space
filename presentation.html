@@ -538,11 +538,10 @@ body.lite .rwl,body.lite .on .map,body.lite .grain,body.lite .notes span,body.li
 .est-chart.focus .est-ser.hl{opacity:1}
 .est-chart.focus .est-ser.hl path{stroke-width:3.6;fill-opacity:.2}
 .est-hot{opacity:0}
-.est-hot line{stroke:var(--yellow-2);stroke-width:7;stroke-linecap:round;opacity:.45}
-.est-hot circle{fill:none;stroke:var(--yellow-2);stroke-width:2}
-.est-chart.hot .est-hot{opacity:1;transition:opacity .5s}
-.est-chart.hot .est-hot circle{animation:hotRing 1.6s ease-out infinite}
-@keyframes hotRing{from{r:8;opacity:1}to{r:34;opacity:0}}
+.est-hot ellipse{fill:rgba(253,191,31,.14);stroke:var(--yellow-2);stroke-width:2.4;stroke-dasharray:1;stroke-dashoffset:1}
+.est-chart.hot .est-hot{opacity:1}
+.est-chart.hot .est-hot ellipse{animation:draw .9s var(--ease) forwards,ringPulse 2.4s ease-in-out infinite 1s}
+@keyframes ringPulse{50%{stroke-width:3.4;fill:rgba(253,191,31,.24)}}
 .est-side{position:absolute;right:56px;top:206px;width:470px;display:grid;gap:14px}
 .est-legend{padding:18px 22px 10px}
 .el{display:grid;grid-template-columns:16px 1fr 150px 44px;align-items:center;gap:10px;padding:8px 6px;margin:0 -6px;border-top:1px solid var(--line);cursor:pointer;border-radius:10px;transition:background .3s}
@@ -1013,7 +1012,7 @@ const EST=(()=>{const svg=document.getElementById('estSvg'),leg=document.getElem
   for(let l=5;l>=1;l--)h+=`<polygon class="est-grid" style="--l:${5-l}" points="${AX.map((_,i)=>pt(i,l).join(',')).join(' ')}"/>`;
   const a0=-Math.PI/2,a1=a0+Math.PI/4;
   h+=`<path class="est-sweep" d="M${cx},${cy} L${cx+Math.cos(a0)*R},${cy+Math.sin(a0)*R} A${R},${R} 0 0,1 ${cx+Math.cos(a1)*R},${cy+Math.sin(a1)*R}Z" fill="url(#swg)"/>`;
-  const [hx,hy]=pt(HOT,5);h+=`<g class="est-hot"><line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}"/><circle cx="${pt(HOT,3)[0]}" cy="${pt(HOT,3)[1]}" r="8"/></g>`;
+  h+=`<g class="est-hot"><ellipse id="estRing" pathLength="1" cx="0" cy="0" rx="1" ry="1"/></g>`;
   AX.forEach((a,i)=>{const [x,y]=pt(i,5);h+=`<line class="est-axis" pathLength="1" style="--a:${i}" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`;
     const [lx,ly]=pt(i,6.15),anc=Math.abs(lx-cx)<5?'middle':(lx>cx?'start':'end');
     h+=`<text class="est-lbl${i===HOT?' hot':''}" id="estL${i}" style="--a:${i}" x="${lx}" y="${ly-(i===0?8:0)+(i===3?6:0)}" text-anchor="${anc}">${a[0]}<tspan class="s" x="${lx}" dy="15">${a[1]}</tspan></text>`;});
@@ -1029,7 +1028,8 @@ const EST=(()=>{const svg=document.getElementById('estSvg'),leg=document.getElem
   const focus=k=>{box.classList.toggle('focus',k!=null);svg.querySelectorAll('.est-ser').forEach(g=>g.classList.toggle('hl',g.dataset.k==k));rows.forEach(r=>r.classList.toggle('hl',r.dataset.k==k));};
   rows.forEach(e=>{e.addEventListener('mouseenter',()=>{user=true;focus(e.dataset.k);});e.addEventListener('mouseleave',()=>focus(null));e.addEventListener('click',ev=>ev.stopPropagation());});
   const roll=(on,delay,sel='#estLeg .odo .col')=>document.querySelectorAll(sel).forEach((c,i)=>{c.style.transitionDelay=on?(delay+i*90)+'ms':'0ms';c.style.transform=on?`translateY(-${c.dataset.d}em)`:'none';});
-  return{start(){user=false;focus(null);box.classList.remove('hot');ins.classList.remove('show');roll(false,0);roll(false,0,'#estIns .odo .col');
+  const fitRing=()=>{try{const b=document.getElementById('estL2').getBBox(),e=document.getElementById('estRing');e.setAttribute('cx',b.x+b.width/2);e.setAttribute('cy',b.y+b.height/2);e.setAttribute('rx',b.width/2+16);e.setAttribute('ry',b.height/2+9);}catch(_){}};
+  return{start(){fitRing();user=false;focus(null);box.classList.remove('hot');ins.classList.remove('show');roll(false,0);roll(false,0,'#estIns .odo .col');
       requestAnimationFrame(()=>requestAnimationFrame(()=>roll(true,2300)));
       later(()=>{box.classList.add('hot');ins.classList.add('show');roll(true,350,'#estIns .odo .col');},4300);
       SER.forEach((_,k)=>later(()=>{if(!user)focus(k);},5600+k*1300));
